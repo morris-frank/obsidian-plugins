@@ -1,4 +1,4 @@
-<img src="brand/icon/icon-notion-sync-on-obsidian-512.png" align="left" width="128" hspace="16" alt="notion-sync icon">
+<img src="icons/icon.png" align="left" width="128" hspace="16" alt="notion-sync icon">
 
 <h3>notion-sync</h3>
 
