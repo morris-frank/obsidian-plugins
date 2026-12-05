@@ -24,3 +24,6 @@ for src in "$repo"/plugins/*/; do
     echo "refreshed team copy $team"
   fi
 done
+# The build rewrites typst-studio's CLI without its exec bit; restore it and the ~/bin command.
+chmod +x "$repo/plugins/typst-studio/cli.cjs"
+ln -sf "$repo/plugins/typst-studio/cli.cjs" "$HOME/bin/typst-studio"
