@@ -1,0 +1,10 @@
+{
+  "id": "html-view",
+  "name": "HTML view",
+  "version": "0.1.0",
+  "minAppVersion": "1.8.0",
+  "description": "Open .html files in a sandboxed iframe.",
+  "author": "Maurice Frank",
+  "isDesktopOnly": false,
+  "authorUrl": "https://github.com/morris-frank"
+}

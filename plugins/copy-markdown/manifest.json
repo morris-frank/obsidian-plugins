@@ -1,0 +1,10 @@
+{
+  "id": "copy-markdown",
+  "name": "Copy as Markdown",
+  "version": "0.1.0",
+  "minAppVersion": "1.0.0",
+  "description": "Copy the current note's raw Markdown (frontmatter included) to paste into prompts.",
+  "author": "Maurice Frank",
+  "isDesktopOnly": false,
+  "authorUrl": "https://github.com/morris-frank"
+}

@@ -1,0 +1,5 @@
+.DS_Store
+.env
+.env.local
+# Obsidian writes each plugin's settings into its (symlinked) folder: personal, never committed.
+plugins/*/data.json

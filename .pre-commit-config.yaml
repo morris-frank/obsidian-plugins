@@ -1,0 +1,40 @@
+default_stages: [pre-commit]
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+  # Local hooks call the mise-managed binaries, so versions live only in mise.toml.
+  - repo: local
+    hooks:
+      # Obsidian loads main.js as-is, so a syntax error only shows up as a dead plugin.
+      - id: node-check
+        name: node --check
+        entry: node --check
+        language: system
+        files: ^plugins/[^/]+/main\.js$
+      # Obsidian finds a plugin by folder name; a mismatched manifest id never loads.
+      - id: manifest-id
+        name: manifest id matches folder
+        entry: scripts/check-manifests.sh
+        language: system
+        files: ^plugins/[^/]+/manifest\.json$
+      - id: shfmt
+        name: shfmt
+        entry: shfmt -i 2 -d
+        language: system
+        files: ^scripts/.*\.sh$
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck
+        language: system
+        files: ^scripts/.*\.sh$
+      - id: gitleaks
+        name: gitleaks
+        entry: gitleaks git --staged --redact --verbose
+        language: system
+        pass_filenames: false

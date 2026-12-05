@@ -1,0 +1,10 @@
+{
+  "id": "copy-github-link",
+  "name": "Copy GitHub link",
+  "version": "0.1.0",
+  "minAppVersion": "1.0.0",
+  "description": "Copy the GitHub URL of the current note (team → Soilytix/vault, private → morris-frank/vault).",
+  "author": "Maurice Frank",
+  "isDesktopOnly": false,
+  "authorUrl": "https://github.com/morris-frank"
+}
