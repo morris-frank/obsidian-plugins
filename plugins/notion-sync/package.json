@@ -6,7 +6,8 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/morris-frank/notion-sync.git"
+    "url": "git+https://github.com/morris-frank/obsidian-plugins.git",
+    "directory": "plugins/notion-sync"
   },
   "private": true,
   "packageManager": "pnpm@10.34.5",

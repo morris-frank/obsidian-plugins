@@ -40,6 +40,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/morris-frank/typst-studio.git"
+    "url": "https://github.com/morris-frank/obsidian-plugins.git",
+    "directory": "plugins/typst-studio"
   }
 }

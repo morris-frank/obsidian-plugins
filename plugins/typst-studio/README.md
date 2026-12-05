@@ -8,7 +8,6 @@
   <strong>Edit and preview <code>.typ</code> files in Obsidian, and export Markdown notes to PDF through a Typst template.</strong>
   <br>
   <br>
-  <a href="https://github.com/morris-frank/typst-studio/releases/latest"><img src="https://img.shields.io/github/v/release/morris-frank/typst-studio?style=flat-square&amp;color=D78A7A&amp;labelColor=2D2825" alt="Latest release"></a>
   <a href="https://obsidian.md"><img src="https://img.shields.io/badge/Obsidian-plugin-D78A7A?style=flat-square&amp;labelColor=2D2825" alt="Obsidian plugin"></a>
   <a href="https://typst.app"><img src="https://img.shields.io/badge/Typst-compile-D78A7A?style=flat-square&amp;labelColor=2D2825" alt="Typst"></a>
   <img src="https://img.shields.io/badge/Markdown%20%E2%86%92%20PDF-pandoc-7E9688?style=flat-square&amp;labelColor=2D2825" alt="Markdown to PDF via pandoc">
@@ -36,8 +35,7 @@ Each must be on your `PATH` or set in the plugin settings.
 ## Install
 
 In Obsidian, _Settings → Community plugins → Browse_, search for **Typst Studio** and enable
-it. Or download `main.js`, `manifest.json` and `styles.css` from the
-[latest release](https://github.com/morris-frank/typst-studio/releases/latest) into
+it. Or build it from [obsidian-plugins](https://github.com/morris-frank/obsidian-plugins) with `mise run link`, which links it into
 `<vault>/.obsidian/plugins/typst-studio/`.
 
 ## Export

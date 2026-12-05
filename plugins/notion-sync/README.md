@@ -8,7 +8,6 @@
   <strong>Opinionated two-way sync between opted-in Obsidian notes and one Notion data source.</strong>
   <br>
   <br>
-  <a href="https://github.com/morris-frank/notion-sync/releases/latest"><img src="https://img.shields.io/github/v/release/morris-frank/notion-sync?style=flat-square&amp;color=D78A7A&amp;labelColor=2D2825" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Obsidian-1.5%2B-D78A7A?style=flat-square&amp;labelColor=2D2825" alt="Obsidian 1.5+">
   <img src="https://img.shields.io/badge/Notion%20API-2026--03--11-D78A7A?style=flat-square&amp;labelColor=2D2825" alt="Notion API 2026-03-11">
   <img src="https://img.shields.io/badge/desktop%20%2B%20mobile-7E9688?style=flat-square&amp;labelColor=2D2825" alt="Desktop and mobile">
@@ -21,7 +20,7 @@ Obsidian always creates the relationship: no Notion page is imported unless a lo
 
 ## Install
 
-Download `main.js`, `manifest.json`, and `styles.css` from the latest [GitHub release](https://github.com/morris-frank/notion-sync/releases) into `<vault>/.obsidian/plugins/notion-sync/`, or add `morris-frank/notion-sync` in [BRAT](https://github.com/TfTHacker/obsidian42-brat). Then enable **Notion Sync** under Community plugins.
+Build it from [obsidian-plugins](https://github.com/morris-frank/obsidian-plugins) with `mise run link`, which links it into `<vault>/.obsidian/plugins/notion-sync/`. Then enable **Notion Sync** under Community plugins.
 
 ## Release
 
