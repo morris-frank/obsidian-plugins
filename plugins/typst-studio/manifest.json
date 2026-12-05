@@ -1,0 +1,10 @@
+{
+  "id": "typst-studio",
+  "name": "Typst Studio",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Edit and preview Typst files, and export Markdown notes to PDF through Typst.",
+  "author": "Maurice Frank",
+  "authorUrl": "https://github.com/morris-frank",
+  "isDesktopOnly": true
+}
