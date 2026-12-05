@@ -20,7 +20,7 @@ repos:
 
       - id: typecheck
         name: TypeScript typecheck
-        entry: mise run typecheck
+        entry: pnpm run typecheck
         language: system
         pass_filenames: false
 
@@ -33,7 +33,7 @@ repos:
       # Push runs only tests; commit hooks already cover static checks.
       - id: tests
         name: tests before push
-        entry: mise run test
+        entry: pnpm run test
         language: system
         pass_filenames: false
         always_run: true

@@ -12,7 +12,7 @@
     <img src="https://img.shields.io/github/actions/workflow/status/morris-frank/obsidian-plugins/ci.yml?style=flat-square&amp;label=CI&amp;labelColor=16211B&amp;color=1AB172" alt="CI">
   </a>
   <img src="https://img.shields.io/badge/build-none%20%C2%B7%20plain%20JS-8EDE3D?style=flat-square&amp;labelColor=16211B" alt="No build step, plain JavaScript">
-  <img src="https://img.shields.io/badge/plugins-3-1AB172?style=flat-square&amp;labelColor=16211B" alt="Three plugins">
+  <img src="https://img.shields.io/badge/plugins-5-1AB172?style=flat-square&amp;labelColor=16211B" alt="Five plugins">
 </p>
 
 <br clear="left">
@@ -25,9 +25,10 @@
 
 ## What it does
 
-Each folder under `plugins/` is one Obsidian plugin: a `manifest.json` and a hand-written
-CommonJS `main.js`, loaded by Obsidian as-is. There is no bundler and no npm dependency; a plugin
-that outgrows one file moves to its own repo, as `typst-studio` and `notion-sync` did.
+Each folder under `plugins/` is one Obsidian plugin. The small ones are a `manifest.json` and a
+hand-written CommonJS `main.js`, loaded as-is. `typst-studio` and `notion-sync` are TypeScript
+bundled by esbuild, each with its own README and `AGENTS.md`; they were separate repos and kept
+their history here.
 
 - **Live from the repo.** `mise run link` makes `<vault>/.obsidian/plugins/<id>` a symlink to
   `plugins/<id>`, so an edit here is live after Obsidian reloads the plugin.
@@ -43,6 +44,7 @@ Needs mise. Everything else comes from `mise.toml`.
 git clone git@github.com:morris-frank/obsidian-plugins.git
 cd obsidian-plugins
 mise install
+mise run install
 mise run link
 ```
 
@@ -52,7 +54,9 @@ mise run link
 |---|---|---|
 | `copy-github-link` | Copies the GitHub URL of the current note in `team/` or `private/` | yes |
 | `copy-markdown` | Copies the current note's raw Markdown, frontmatter included | yes |
-| `html-view` | Opens `.html` files in a sandboxed iframe; `.txt` in the editor | no |
+| `html-view` | Opens `.html` files in a sandboxed iframe; `.txt` in the editor | yes |
+| `typst-studio` | Edits and previews Typst files; exports Markdown notes to PDF through Typst | yes |
+| `notion-sync` | Two-way sync of opted-in notes with one Notion data source (disabled) | no |
 
 ## Configuration
 
@@ -64,5 +68,6 @@ mise run link
 
 `mise run check` is the definition of done: the prek hooks (JSON and YAML validity, `node
 --check` on every `main.js`, manifest id equals folder name, shellcheck and shfmt on `scripts/`)
-over all files, then a gitleaks scan. CI runs the same task. `AGENTS.md` is the working
+over all files, including each TypeScript plugin's own hooks (prek workspace), then notion-sync's
+tests, both production builds, an osv-scanner audit of their lockfiles and a gitleaks scan. CI runs the same task. `AGENTS.md` is the working
 agreement.

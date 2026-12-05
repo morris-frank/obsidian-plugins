@@ -1,0 +1,6 @@
+# Obsidian writes plugin settings (notion-sync: the Notion token) into the gitignored data.json.
+[extend]
+useDefault = true
+
+[[allowlists]]
+paths = ['''^plugins/[^/]+/data\.json$''']

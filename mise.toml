@@ -5,7 +5,9 @@ min_version = "2026.10.17"
 lockfile = true
 
 [tools]
-node = "26"         # only for `node --check`: the plugins are plain CommonJS, no build step
+node = "26"
+pnpm = "10"         # typst-studio and notion-sync are TypeScript bundled by esbuild
+"aqua:google/osv-scanner" = "2"
 shellcheck = "0.11"
 shfmt = "3"
 prek = "latest"     # pre-1.0
@@ -14,10 +16,26 @@ gitleaks = "8"
 [hooks]
 postinstall = ["prek install"]
 
+[tasks.install]
+description = "Install the bundled plugins' locked npm dependencies"
+run = ["pnpm -C plugins/typst-studio install --frozen-lockfile", "pnpm -C plugins/notion-sync install --frozen-lockfile"]
+
+[tasks.build]
+description = "Build main.js for the bundled plugins (gitignored)"
+run = ["pnpm -C plugins/typst-studio run build", "pnpm -C plugins/notion-sync run build"]
+
 [tasks.check]
 description = "Everything CI runs"
-run = ["prek run --all-files", "gitleaks dir . --redact --verbose"]
+depends = ["install"]
+run = [
+  "prek run --all-files --show-diff-on-failure", # every plugins/*/.pre-commit-config.yaml too (prek workspace)
+  "pnpm -C plugins/notion-sync run test",
+  "mise run build",
+  "osv-scanner scan --lockfile plugins/typst-studio/pnpm-lock.yaml --lockfile plugins/notion-sync/pnpm-lock.yaml",
+  "gitleaks dir . --config .gitleaks.toml --redact --verbose",
+]
 
 [tasks.link]
-description = "Symlink every plugin into the vault and refresh the team-shared copies"
+description = "Build, symlink every plugin into the vault and refresh the team-shared copies"
+depends = ["build"]
 run = "scripts/link.sh"
