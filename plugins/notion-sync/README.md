@@ -22,10 +22,6 @@ Obsidian always creates the relationship: no Notion page is imported unless a lo
 
 Build it from [obsidian-plugins](https://github.com/morris-frank/obsidian-plugins) with `mise run link`, which links it into `<vault>/.obsidian/plugins/notion-sync/`. Then enable **Notion Sync** under Community plugins.
 
-## Release
-
-Bump `version` in `manifest.json` and `package.json`, add the version to `versions.json`, commit, then push a matching tag without a `v` prefix (`git tag 0.1.0 && git push origin 0.1.0`). CI checks the build and creates a draft GitHub release with the plugin files; publish it once reviewed.
-
 ## Install for development
 
 ```bash

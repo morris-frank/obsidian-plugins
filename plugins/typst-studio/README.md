@@ -115,15 +115,6 @@ Symlink this directory to `<vault>/.obsidian/plugins/typst-studio/` and enable t
 An empty `.hotreload` file plus the [Hot-Reload](https://github.com/pjeby/hot-reload) plugin
 reloads it on every rebuild.
 
-## Release
-
-```sh
-npm version 0.2.0         # bumps package.json, manifest.json, versions.json; tags without a v
-git push --follow-tags    # the tag builds a draft GitHub release with the plugin files
-```
-
-Publish the draft from the Releases page once reviewed.
-
 ## License
 
 MIT
