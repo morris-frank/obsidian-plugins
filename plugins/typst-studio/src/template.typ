@@ -87,11 +87,11 @@
 #let template(
   title: none,
   subtitle: none,
-  eyebrow: none,
-  meta: (),
+  doc-type: none,
+  meta: (:),
   body,
 ) = {
-  let label = if eyebrow != none { eyebrow } else { "Document" }
+  let label = if doc-type != none { doc-type } else { "Document" }
   set document(title: if title != none { title })
   set page(
     paper: "a4",
@@ -107,7 +107,7 @@
       line(length: 100%, stroke: 0.5pt + c.rule)
       v(-2pt)
       grid(columns: (1fr, auto), align: (left + horizon, right + horizon),
-        meta.map(((k, v)) => v).join[ #h(3pt)·#h(3pt) ],
+        meta.values().join[ #h(3pt)·#h(3pt) ],
         [#_num(str(counter(page).get().first())) / #_num(str(counter(page).final().first()))])
     },
   )
@@ -163,7 +163,7 @@
         v(1.1em)
         block(width: 100%, stroke: (top: 0.5pt + c.border, bottom: 0.5pt + c.border), inset: (y: 9pt), {
           set text(size: 8.5pt)
-          meta.map(((k, v)) => [#text(size: 7pt, weight: 600, tracking: 0.06em, fill: c.muted, upper(k)) #h(3pt) #v]).join(h(14pt))
+          meta.pairs().map(((k, v)) => [#text(size: 7pt, weight: 600, tracking: 0.06em, fill: c.muted, upper(k)) #h(3pt) #v]).join(h(14pt))
         })
       }
     })

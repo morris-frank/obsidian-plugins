@@ -119,7 +119,7 @@ function buildTemplateArgs(
 
   if (title) parts.push(`title: [${typstContent(title)}]`);
   if (subtitle) parts.push(`subtitle: ${typstStringLiteral(subtitle)}`);
-  if (eyebrow) parts.push(`eyebrow: ${typstStringLiteral(eyebrow)}`);
+  if (eyebrow) parts.push(`doc-type: ${typstStringLiteral(eyebrow)}`);
 
   const meta: Array<[string, string]> = [];
   const author = fm.author ?? defaultAuthor;
@@ -128,11 +128,10 @@ function buildTemplateArgs(
   if (fm.version) meta.push(["Version", String(fm.version)]);
   if (meta.length) {
     const rows = meta
-      .map(([k, v]) => `(${typstStringLiteral(k)}, ${typstStringLiteral(v)})`)
+      .map(([k, v]) => `${typstStringLiteral(k)}: ${typstStringLiteral(v)}`)
       .join(", ");
-    // Trailing comma is required: `(("Date", "x"))` is not a nested array in
-    // Typst, it collapses to `("Date", "x")` and the template reads characters.
-    parts.push(`meta: (${rows},)`);
+    // A dictionary, as soilytix-document 0.2 expects.
+    parts.push(`meta: (${rows})`);
   }
 
   if (extraArgs.trim()) parts.push(extraArgs.trim().replace(/,\s*$/, ""));
@@ -279,6 +278,19 @@ export function styleEnumNumbering(typstSource: string): string {
     /(#set enum\(numbering: )("(?:[^"\\]|\\.)*")/g,
     (_whole, head: string, pattern: string) =>
       `${head}styled-enum-numbering(${pattern})`,
+  );
+}
+
+/**
+ * pandoc sizes columns from the width of the Markdown separator dashes, so a
+ * long cell squeezes the others to slivers. Size every column to its content
+ * and give the last one the remaining width.
+ */
+export function autoTableColumns(typstSource: string): string {
+  return typstSource.replace(
+    /columns: \(((?:[\d.]+%,? ?)+)\)/g,
+    (_, widths: string) =>
+      `columns: (${"auto, ".repeat(widths.split("%").length - 2)}1fr)`,
   );
 }
 
@@ -566,21 +578,20 @@ export async function compileMarkdown(
   await ensureDir(path.dirname(outPdfAbs));
   const stem = `.${path.basename(sourceAbs, path.extname(sourceAbs))}`;
 
-  // No template configured: write the bundled one beside the wrapper (it must
-  // sit under the compile root) and remove it with the wrapper.
-  let bundledTemplate: string | null = null;
-  if (!settings.templatePath) {
-    bundledTemplate = path.join(
-      path.dirname(sourceAbs),
-      `${stem}.typst-template.typ`,
-    );
-    await fs.writeFile(bundledTemplate, BUNDLED_TEMPLATE, "utf8");
-  }
-  const templateFile =
-    bundledTemplate ?? (await resolveTemplateFile(settings.templatePath));
-  const templateFunction = bundledTemplate
-    ? "template"
-    : settings.templateFunction;
+  // Always write the bundled template beside the wrapper (it must sit under
+  // the compile root): it is the template when none is configured, and it
+  // supplies the helpers the pipeline emits when a configured one lacks them.
+  const bundledTemplate = path.join(
+    path.dirname(sourceAbs),
+    `${stem}.typst-template.typ`,
+  );
+  await fs.writeFile(bundledTemplate, BUNDLED_TEMPLATE, "utf8");
+  const templateFile = settings.templatePath
+    ? await resolveTemplateFile(settings.templatePath)
+    : bundledTemplate;
+  const templateFunction = settings.templatePath
+    ? settings.templateFunction
+    : "template";
 
   // Strip YAML frontmatter before handing to pandoc (we map it ourselves),
   // then translate the two Obsidian constructs pandoc does not know about:
@@ -593,7 +604,7 @@ export async function compileMarkdown(
   const mermaid = await renderMermaid(body, sourceAbs, settings);
   body = mermaid.markdown;
   const cleanup = async (): Promise<void> => {
-    if (bundledTemplate) await fs.rm(bundledTemplate, { force: true });
+    await fs.rm(bundledTemplate, { force: true });
     for (const f of mermaid.artifacts) await fs.rm(f, { force: true });
   };
   const pandoc = await run(
@@ -615,8 +626,9 @@ export async function compileMarkdown(
 
   // The wrapper .typ lives next to the source so relative image paths resolve.
   const tmpTyp = path.join(path.dirname(sourceAbs), `${stem}.typst-export.typ`);
-  const root = commonAncestor([tmpTyp, templateFile]);
+  const root = commonAncestor([tmpTyp, templateFile, bundledTemplate]);
   const importPath = rootRelativeImport(root, templateFile);
+  const helpersPath = rootRelativeImport(root, bundledTemplate);
   const args = buildTemplateArgs(
     frontmatter,
     settings.templateArgs,
@@ -624,6 +636,8 @@ export async function compileMarkdown(
   );
 
   const wrapper = [
+    // Helpers first so a configured template's own definitions shadow them.
+    `#import ${typstStringLiteral(helpersPath)}: admonition, task-list, styled-enum-numbering`,
     `#import ${typstStringLiteral(importPath)}: *`,
     "",
     `#show: ${templateFunction}.with(`,
@@ -636,7 +650,7 @@ export async function compileMarkdown(
     "#show table: set align(start)",
     TASK_MARK_DEF,
     "",
-    styleEnumNumbering(wrapTaskLists(pandoc.stdout)),
+    autoTableColumns(styleEnumNumbering(wrapTaskLists(pandoc.stdout))),
   ].join("\n");
 
   await fs.writeFile(tmpTyp, wrapper, "utf8");
