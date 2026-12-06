@@ -1,0 +1,10 @@
+{
+  "id": "cover-path",
+  "name": "Cover path",
+  "version": "0.1.0",
+  "minAppVersion": "1.0.0",
+  "description": "Put each note's folder path on its inline title as data-path, for a CSS eyebrow (soilytix-cover.css).",
+  "author": "Maurice Frank",
+  "isDesktopOnly": false,
+  "authorUrl": "https://github.com/morris-frank"
+}

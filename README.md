@@ -12,7 +12,7 @@
     <img src="https://img.shields.io/github/actions/workflow/status/morris-frank/obsidian-plugins/ci.yml?style=flat-square&amp;label=CI&amp;labelColor=16211B&amp;color=1AB172" alt="CI">
   </a>
   <img src="https://img.shields.io/badge/build-none%20%C2%B7%20plain%20JS-8EDE3D?style=flat-square&amp;labelColor=16211B" alt="No build step, plain JavaScript">
-  <img src="https://img.shields.io/badge/plugins-5-1AB172?style=flat-square&amp;labelColor=16211B" alt="Five plugins">
+  <img src="https://img.shields.io/badge/plugins-6-1AB172?style=flat-square&amp;labelColor=16211B" alt="Six plugins">
 </p>
 
 <br clear="left">
@@ -54,6 +54,7 @@ mise run link
 |---|---|---|
 | `copy-github-link` | Copies the GitHub URL of the current note in `team/` or `private/` | yes |
 | `copy-markdown` | Copies the current note's raw Markdown, frontmatter included | yes |
+| `cover-path` | Writes each note's folder path onto its inline title and hides folders in link pills, for the cover snippet | no |
 | `html-view` | Opens `.html` files in a sandboxed iframe; `.txt` in the editor | yes |
 | `typst-studio` | Edits and previews Typst files; exports Markdown notes to PDF through Typst | yes |
 | `notion-sync` | Two-way sync of opted-in notes with one Notion data source (disabled) | no |
