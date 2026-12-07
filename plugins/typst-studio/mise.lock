@@ -132,8 +132,12 @@ checksum = "sha256:45001b289ebffe7b22260898f3750059183d8246042b88e8ffa4337e65e67
 url = "https://nodejs.org/dist/v26.3.1/node-v26.3.1-win-x64.zip"
 
 [[tools."npm:@mermaid-js/mermaid-cli"]]
-version = "11.17.0"
+version = "11.17.1"
+aube = { path = ".mise/locks/npm-mermaid-js-mermaid-cli/11.17.1~4d3a2c1e", digest = "sha256:418e93b5275deeefe814e359223129708e6896acc25aeed4f1afd4b4e78836ed" }
 backend = "npm:@mermaid-js/mermaid-cli"
+
+[tools."npm:@mermaid-js/mermaid-cli".options]
+trust_policy_excludes = '["chromium-bidi@157.0.8090-0"]'
 
 [[tools.pandoc]]
 version = "3.10"
