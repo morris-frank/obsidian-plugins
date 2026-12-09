@@ -283,15 +283,11 @@ export function styleEnumNumbering(typstSource: string): string {
 
 /**
  * pandoc sizes columns from the width of the Markdown separator dashes, so a
- * long cell squeezes the others to slivers. Size every column to its content
- * and give the last one the remaining width.
+ * long cell squeezes the others to slivers. Hand every table to the template's
+ * `fit-table`, which sizes columns from their measured content instead.
  */
-export function autoTableColumns(typstSource: string): string {
-  return typstSource.replace(
-    /columns: \(((?:[\d.]+%,? ?)+)\)/g,
-    (_, widths: string) =>
-      `columns: (${"auto, ".repeat(widths.split("%").length - 2)}1fr)`,
-  );
+export function fitTables(typstSource: string): string {
+  return typstSource.replace(/\[#table\(\n/g, "[#fit-table(\n");
 }
 
 /**
@@ -612,8 +608,9 @@ export async function compileMarkdown(
     // Obsidian links bare URLs; without the extension pandoc prints them as
     // plain, unclickable text. Citations are off: Obsidian has none, and
     // `@2x` or `@theme` would otherwise become #cite with no bibliography.
+    // Obsidian, unlike pandoc, takes a heading straight after a paragraph line.
     [
-      "--from=markdown+autolink_bare_uris-citations",
+      "--from=markdown+autolink_bare_uris-citations-blank_before_header",
       "--to=typst",
       "--wrap=preserve",
     ],
@@ -637,7 +634,7 @@ export async function compileMarkdown(
 
   const wrapper = [
     // Helpers first so a configured template's own definitions shadow them.
-    `#import ${typstStringLiteral(helpersPath)}: admonition, task-list, styled-enum-numbering`,
+    `#import ${typstStringLiteral(helpersPath)}: admonition, task-list, styled-enum-numbering, fit-table`,
     `#import ${typstStringLiteral(importPath)}: *`,
     "",
     `#show: ${templateFunction}.with(`,
@@ -645,12 +642,19 @@ export async function compileMarkdown(
     `)`,
     "",
     // pandoc wraps tables in an unbreakable, centred figure: a long table then
-    // runs through the footer instead of continuing on the next page.
+    // runs through the footer instead of continuing on the next page
+    // (`fit-table` keeps a short one whole).
     "#show figure.where(kind: table): set block(breakable: true)",
+    // Below a chapter's level a template may set a heading tight to what
+    // precedes it; a note's sections still need air above. Weak, so it
+    // collapses into larger spacing. Single lines left at a page edge cost more.
+    "#show heading.where(level: 2): it => { v(1.8em, weak: true); it }",
+    "#show heading.where(level: 3): it => { v(1.4em, weak: true); it }",
+    "#set text(costs: (orphan: 300%, widow: 300%))",
     "#show table: set align(start)",
     TASK_MARK_DEF,
     "",
-    autoTableColumns(styleEnumNumbering(wrapTaskLists(pandoc.stdout))),
+    fitTables(styleEnumNumbering(wrapTaskLists(pandoc.stdout))),
   ].join("\n");
 
   await fs.writeFile(tmpTyp, wrapper, "utf8");

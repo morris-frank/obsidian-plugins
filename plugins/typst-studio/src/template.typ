@@ -1,6 +1,6 @@
 // Bundled default template for Markdown -> PDF export. Used when no template
-// path is configured. Any replacement template must define the same four
-// names: the show-rule function, `admonition`, `task-list` and
+// path is configured. Any replacement template must define the same five
+// names: the show-rule function, `admonition`, `task-list`, `fit-table` and
 // `styled-enum-numbering`, because the export pipeline emits calls to them.
 //
 // Visual language follows the Soilytix results report (Bayer P0041, variant m):
@@ -39,7 +39,11 @@
     place(polygon(stroke: (paint: fill, thickness: 1pt, join: "round"), (size / 2, 0pt), (size, size), (0pt, size)))
     place(dy: size * 0.22, align(center, text(size: size * 0.62, weight: 700, fill: fill)[!]))
   } else {
-    rect(width: size, height: size, radius: 1pt, stroke: (paint: fill, thickness: 1pt, dash: (1.6pt, 1.2pt)))
+    // A span with end stops; a dashed square printed like a missing glyph.
+    let s = (paint: fill, thickness: 1pt, cap: "round")
+    place(line(start: (0pt, size * 0.2), end: (0pt, size * 0.8), stroke: s))
+    place(line(start: (size, size * 0.2), end: (size, size * 0.8), stroke: s))
+    place(line(start: (0pt, size / 2), end: (size, size / 2), stroke: s))
   }
 })
 
@@ -82,6 +86,62 @@
 
 /// Lettered/roman lists keep the mono dark-green marker plain lists get.
 #let styled-enum-numbering(pattern) = (..n) => text(font: _mono, fill: c.dark-green, weight: 600)[#numbering(pattern, ..n.pos())]
+
+#let _plain(c) = if type(c) == str { c } else if c.has("text") { c.text } else if c.has("children") {
+  c.children.map(_plain).join("")
+} else if c.has("body") { _plain(c.body) } else if c.func() == [ ].func() { " " } else { "" }
+
+/// A Markdown table, sized by its content instead of pandoc's guess from the
+/// separator dashes. Measured under the live table styling: columns whose
+/// longest cell is short keep it on one line, long-text columns share the rest
+/// in proportion to their length (never narrower than their longest word). A
+/// table too wide for the text column is set at `shrink` size, reaches up to
+/// `gutter` into each margin and gets `space` above and below. A table shorter
+/// than a third of the page moves to the next page whole rather than split.
+#let fit-table(columns: 1, gutter: 15mm, shrink: 0.9, space: 0.6em, ..args) = layout(region => {
+  let n = if type(columns) == array { columns.len() } else { columns }
+  let bodies = ()
+  let heads = ()
+  for a in args.pos() {
+    if a.func() == table.header { heads += a.children.map(c => if c.func() == table.cell { c.body } else { c }) }
+    else if a.func() == table.cell { bodies.push(a.body) }
+    else if a.func() not in (table.hline, table.vline, table.footer) { bodies.push(a) }
+  }
+  let col(i) = bodies.enumerate().filter(((k, _)) => calc.rem(k, n) == i).map(((_, c)) => c)
+  let at(scale, body) = { show table: set text(size: scale * 1em); body }
+  // Natural and longest-word width per column; row 0 takes the template's
+  // header styling, so bodies are measured in row 1.
+  let want-and-word(scale) = {
+    let body-w(c) = measure(at(scale, table(columns: 1, [], c))).width
+    let head-w(c) = measure(at(scale, table(columns: 1, c))).width
+    let words(c, w) = _plain(c).split(" ").map(w)
+    let word = range(n).map(i => calc.max(0pt,
+      ..if i < heads.len() { words(heads.at(i), head-w) },
+      ..col(i).map(c => words(c, body-w)).flatten()))
+    let want = range(n).map(i => calc.max(word.at(i), ..col(i).map(body-w)))
+    (want, word)
+  }
+  let finish(scale, widths, ext) = {
+    let t = at(scale, table(columns: widths, ..args))
+    let short = measure(t).height < page.height / 3
+    block(breakable: not short, if ext > 0pt { pad(x: -ext, y: space, t) } else { t })
+  }
+  let (want, word) = want-and-word(1)
+  if want.sum() <= region.width { return finish(1, want, 0pt) }
+  (want, word) = want-and-word(shrink)
+  let avail = calc.min(region.width + 2 * gutter, want.sum())
+  let short = range(n).map(i => want.at(i) <= 0.2 * avail)
+  let short-sum = range(n).filter(i => short.at(i)).map(i => want.at(i)).sum(default: 0pt)
+  if short-sum > 0.6 * avail { short = short.map(_ => false); short-sum = 0pt }
+  let flex = range(n).filter(i => not short.at(i))
+  let floor = range(n).map(i => calc.max(word.at(i), calc.min(want.at(i), 0.15 * avail)))
+  let rest = avail - short-sum - flex.map(i => floor.at(i)).sum(default: 0pt)
+  let slack = flex.map(i => want.at(i) - floor.at(i)).sum(default: 0pt)
+  let widths = range(n).map(i => if short.at(i) { want.at(i) }
+    else if rest < 0pt or slack == 0pt { (avail - short-sum) * (want.at(i) / flex.map(j => want.at(j)).sum()) }
+    else { floor.at(i) + rest * ((want.at(i) - floor.at(i)) / slack) })
+  finish(shrink, widths, (avail - region.width) / 2)
+})
 
 /// The document show-rule, applied as `#show: template.with(...)`.
 #let template(
