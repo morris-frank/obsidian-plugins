@@ -232,6 +232,10 @@ export function rewriteCallouts(markdown: string): string {
     ) {
       body.push(lines[++i].slice(indent.length).replace(/^>[ \t]?/, ""));
     }
+    if (kind.toLowerCase() === "meta") {
+      out.push(...metaBox(body).map((l) => (l ? indent + l : l)));
+      continue;
+    }
     const titleArg = title.trim()
       ? `, title: [${typstContent(title.trim())}]`
       : "";
@@ -251,6 +255,31 @@ export function rewriteCallouts(markdown: string): string {
     );
   }
   return out.join("\n");
+}
+
+/**
+ * A `> [!meta]` callout as the template's `meta-box`: each `Label: value`
+ * line (a leading `- ` allowed) one field. The value stays Markdown, so links
+ * and emphasis survive; only the punctuation around it is raw Typst.
+ */
+function metaBox(body: string[]): string[] {
+  const fields = body
+    .map((l) => /^\s*(?:[-*+]\s+)?([^:]+?)\s*:\s*(.*)$/.exec(l))
+    .filter((m): m is RegExpExecArray => m !== null);
+  return [
+    "```{=typst}",
+    "#meta-box((",
+    "```",
+    "",
+    ...fields.flatMap(([, label, value]) => [
+      `\`(${typstStringLiteral(label)}, [\`{=typst}${value}\`]),\`{=typst}`,
+      "",
+    ]),
+    "```{=typst}",
+    "))",
+    "```",
+    "",
+  ];
 }
 
 // pandoc emits the task-list checkbox either as the literal glyph or, since
@@ -634,7 +663,7 @@ export async function compileMarkdown(
 
   const wrapper = [
     // Helpers first so a configured template's own definitions shadow them.
-    `#import ${typstStringLiteral(helpersPath)}: admonition, task-list, styled-enum-numbering, fit-table`,
+    `#import ${typstStringLiteral(helpersPath)}: admonition, task-list, styled-enum-numbering, fit-table, meta-box`,
     `#import ${typstStringLiteral(importPath)}: *`,
     "",
     `#show: ${templateFunction}.with(`,

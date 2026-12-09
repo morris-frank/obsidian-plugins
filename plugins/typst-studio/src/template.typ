@@ -1,7 +1,7 @@
 // Bundled default template for Markdown -> PDF export. Used when no template
-// path is configured. Any replacement template must define the same five
-// names: the show-rule function, `admonition`, `task-list`, `fit-table` and
-// `styled-enum-numbering`, because the export pipeline emits calls to them.
+// path is configured. Any replacement template must define the same six
+// names: the show-rule function, `admonition`, `task-list`, `fit-table`,
+// `meta-box` and `styled-enum-numbering`, because the export pipeline emits calls to them.
 //
 // Visual language follows the Soilytix results report (Bayer P0041, variant m):
 // DESIGN.md tokens, Inter with Plex Mono numbers, badge chapter numbers, tinted
@@ -145,6 +145,19 @@
 
 // What a level-2 heading checks for between itself and its chapter heading.
 #let _flow = selector.or(heading, par, figure, list, enum, terms, table, raw.where(block: true), quote.where(block: true), image)
+
+/// The vault's properties box (`> [!meta]`): label and value pairs in mono,
+/// labels muted, between hairlines.
+#let meta-box(fields) = {
+  let pairs = if type(fields) == dictionary { fields.pairs() } else { fields }
+  block(width: 100%, above: 1.2em, below: 1.2em, breakable: false, inset: (y: 9pt),
+    stroke: (top: 0.5pt + c.border, bottom: 0.5pt + c.border), {
+      set text(font: _mono, size: 8pt)
+      set par(leading: 0.55em)
+      grid(columns: (auto, 1fr), column-gutter: 14pt, row-gutter: 7pt,
+        ..pairs.map(((k, v)) => (text(fill: c.muted)[#k], [#v])).flatten())
+    })
+}
 
 /// The document show-rule, applied as `#show: template.with(...)`.
 #let template(
