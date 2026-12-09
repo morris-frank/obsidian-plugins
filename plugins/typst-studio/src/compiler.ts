@@ -645,12 +645,6 @@ export async function compileMarkdown(
     // runs through the footer instead of continuing on the next page
     // (`fit-table` keeps a short one whole).
     "#show figure.where(kind: table): set block(breakable: true)",
-    // Below a chapter's level a template may set a heading tight to what
-    // precedes it; a note's sections still need air above. Weak, so it
-    // collapses into larger spacing. Single lines left at a page edge cost more.
-    "#show heading.where(level: 2): it => { v(1.8em, weak: true); it }",
-    "#show heading.where(level: 3): it => { v(1.4em, weak: true); it }",
-    "#set text(costs: (orphan: 300%, widow: 300%))",
     "#show table: set align(start)",
     TASK_MARK_DEF,
     "",

@@ -143,6 +143,9 @@
   finish(shrink, widths, (avail - region.width) / 2)
 })
 
+// What a level-2 heading checks for between itself and its chapter heading.
+#let _flow = selector.or(heading, par, figure, list, enum, terms, table, raw.where(block: true), quote.where(block: true), image)
+
 /// The document show-rule, applied as `#show: template.with(...)`.
 #let template(
   title: none,
@@ -173,10 +176,13 @@
   )
   set text(font: _sans, size: 10pt, fill: c.ink, lang: "en", tracking: 0.01em, hyphenate: false)
   set par(leading: 0.68em, spacing: 1.15em, justify: false)
+  // Biases, not rules: a paragraph's single first or last line at a page edge costs more.
+  set text(costs: (orphan: 300%, widow: 300%))
   set list(marker: text(fill: c.dark-green)[–], indent: 0pt, body-indent: 0.6em, spacing: 0.75em)
   set enum(numbering: styled-enum-numbering("1."), indent: 0pt, body-indent: 0.6em)
   show strong: set text(fill: c.dark-green, weight: 700)
-  show link: set text(fill: c.dark-green)
+  // As the vault theme: bold is green, a link is ink over a faint hairline.
+  show link: it => underline(stroke: 0.5pt + c.faint, offset: 0.22em, it)
   show raw: set text(font: _mono, size: 0.92em)
   show raw.where(block: true): it => block(width: 100%, fill: c.surface, radius: 8pt, inset: 12pt, it)
   show quote.where(block: true): it => block(stroke: (left: 2pt + c.border), inset: (left: 12pt, y: 2pt),
@@ -186,7 +192,7 @@
   set table(inset: (x: 6pt, y: 6pt), stroke: (x, y) => (
     top: if y == 1 { 1.5pt + c.ink } else if y > 1 { 0.75pt + c.rule } else { none },
   ))
-  show table: set text(size: 8.5pt)
+  show table: set text(size: 8.5pt, features: ("tnum",))
   show table.cell.where(y: 0): it => text(size: 7pt, weight: 600, tracking: 0.06em, fill: c.muted, upper(it))
 
   show figure: set block(above: 1.4em, below: 1.6em)
@@ -199,16 +205,25 @@
     it.body
   }))
 
-  // Chapters: dark disc with a mono numeral, then the name.
+  // Chapters: dark disc with a mono numeral, then the name. Sizes and weights
+  // follow the vault theme (h1 2em, h2 1.55em, 800); a key phrase in a
+  // heading keeps its weight and differs by colour.
   set heading(numbering: (..n) => if n.pos().len() == 1 { str(n.pos().first()) })
   show heading: set text(font: _sans)
+  show heading: it => { show strong: set text(weight: 800); it }
   show heading.where(level: 1): it => block(above: 2.6em, below: 1.1em, sticky: true, breakable: false,
     stack(dir: ltr, spacing: 9pt,
-      box(baseline: 20%, circle(radius: 8.5pt, fill: c.ink,
-        align(center + horizon, text(font: _mono, size: 9.5pt, weight: 600, fill: c.white)[#counter(heading).display("1")]))),
-      text(size: 17pt, weight: 700, tracking: -0.01em, it.body)))
-  show heading.where(level: 2): it => block(above: 1.8em, below: 0.9em, sticky: true,
-    text(size: 13pt, weight: 700, tracking: -0.005em, par(leading: 0.5em, it.body)))
+      box(baseline: 20%, circle(radius: 9.5pt, fill: c.ink,
+        align(center + horizon, text(font: _mono, size: 10.5pt, weight: 600, fill: c.white)[#counter(heading).display("1")]))),
+      text(size: 20pt, weight: 800, tracking: -0.01em, it.body)))
+  // Tight under the chapter heading it follows directly; anywhere else it
+  // opens a section and takes the air a section needs.
+  show heading.where(level: 2): it => context {
+    let prev = query(_flow.before(it.location(), inclusive: false))
+    let tight = prev.len() > 0 and prev.last().func() == heading and prev.last().level == 1
+    block(above: if tight { 0.6em } else { 1.8em }, below: 0.9em, sticky: true,
+      text(size: 15.5pt, weight: 800, tracking: -0.005em, par(leading: 0.5em, it.body)))
+  }
   show heading.where(level: 3): it => block(above: 1.6em, below: 0.7em, sticky: true,
     text(size: 8pt, weight: 700, tracking: 0.1em, fill: c.muted, upper(it.body)))
 
