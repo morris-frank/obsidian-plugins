@@ -88,8 +88,8 @@
 #let styled-enum-numbering(pattern) = (..n) => text(font: _mono, fill: c.dark-green, weight: 600)[#numbering(pattern, ..n.pos())]
 
 #let _plain(c) = if type(c) == str { c } else if c.has("text") { c.text } else if c.has("children") {
-  c.children.map(_plain).join("")
-} else if c.has("body") { _plain(c.body) } else if c.func() == [ ].func() { " " } else { "" }
+  c.children.map(_plain).join("", default: "")
+} else if c.has("child") { _plain(c.child) } else if c.has("body") { _plain(c.body) } else if c.func() == [ ].func() { " " } else { "" }
 
 /// A Markdown table, sized by its content instead of pandoc's guess from the
 /// separator dashes. Measured under the live table styling: columns whose
