@@ -1,4 +1,5 @@
-import { TextFileView, WorkspaceLeaf, Notice, TFile } from "obsidian";
+import type { WorkspaceLeaf } from "obsidian";
+import { TextFileView, Notice, TFile } from "obsidian";
 import type TypstPlugin from "./main";
 import { compileTypToBuffer, CompileError } from "./compiler";
 
@@ -25,11 +26,11 @@ export class TypstView extends TextFileView {
     return VIEW_TYPE_TYPST;
   }
 
-  getDisplayText(): string {
+  override getDisplayText(): string {
     return this.file?.basename ?? "Typst";
   }
 
-  getIcon(): string {
+  override getIcon(): string {
     return "file-code";
   }
 
@@ -48,7 +49,7 @@ export class TypstView extends TextFileView {
     this.revokePreview();
   }
 
-  async onOpen(): Promise<void> {
+  override async onOpen(): Promise<void> {
     const root = this.contentEl;
     root.empty();
     root.addClass("typst-view");
@@ -88,7 +89,7 @@ export class TypstView extends TextFileView {
     });
   }
 
-  async onClose(): Promise<void> {
+  override async onClose(): Promise<void> {
     this.revokePreview();
   }
 

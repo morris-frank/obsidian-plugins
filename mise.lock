@@ -7,8 +7,26 @@ version = "2.4.0"
 backend = "aqua:google/osv-scanner"
 specifiers = ["2"]
 
+[tools."aqua:google/osv-scanner"."platforms.linux-arm64"]
+checksum = "sha256:44e580752910f0ff36ec99aff59af20f65df1e859aa31e5605a8f0d055b496e9"
+checksum_source = "mise-versions"
+url = "https://github.com/google/osv-scanner/releases/download/v2.4.0/osv-scanner_linux_arm64"
+url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/451242338"
+
+[tools."aqua:google/osv-scanner"."platforms.linux-arm64-musl"]
+checksum = "sha256:44e580752910f0ff36ec99aff59af20f65df1e859aa31e5605a8f0d055b496e9"
+checksum_source = "mise-versions"
+url = "https://github.com/google/osv-scanner/releases/download/v2.4.0/osv-scanner_linux_arm64"
+url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/451242338"
+
 [tools."aqua:google/osv-scanner"."platforms.linux-x64"]
 checksum = "sha256:15314940c10d26af9c6649f150b8a47c1262e8fc7e17b1d1029b0e479e8ed8a0"
+url = "https://github.com/google/osv-scanner/releases/download/v2.4.0/osv-scanner_linux_amd64"
+url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/451242336"
+
+[tools."aqua:google/osv-scanner"."platforms.linux-x64-musl"]
+checksum = "sha256:15314940c10d26af9c6649f150b8a47c1262e8fc7e17b1d1029b0e479e8ed8a0"
+checksum_source = "mise-versions"
 url = "https://github.com/google/osv-scanner/releases/download/v2.4.0/osv-scanner_linux_amd64"
 url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/451242336"
 
@@ -16,6 +34,18 @@ url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/45124
 checksum = "sha256:9ca3185ad63e9ab54f7cb90f46a7362be02d80e37f0123d095a54355ea202f5d"
 url = "https://github.com/google/osv-scanner/releases/download/v2.4.0/osv-scanner_darwin_arm64"
 url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/451242387"
+
+[tools."aqua:google/osv-scanner"."platforms.macos-x64"]
+checksum = "sha256:088119325156321c34c456ac3703d6013538fd71cbac82b891ab34db491e4d66"
+checksum_source = "mise-versions"
+url = "https://github.com/google/osv-scanner/releases/download/v2.4.0/osv-scanner_darwin_amd64"
+url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/451242389"
+
+[tools."aqua:google/osv-scanner"."platforms.windows-x64"]
+checksum = "sha256:0cdd113610126d5dfd5e12ad0e0b4f3e879291ff19bb43b0c52ed2f2c2df1a37"
+checksum_source = "mise-versions"
+url = "https://github.com/google/osv-scanner/releases/download/v2.4.0/osv-scanner_windows_amd64.exe"
+url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/451242340"
 
 [[tools.gitleaks]]
 version = "8.30.1"
@@ -90,13 +120,40 @@ url = "https://nodejs.org/dist/v26.12.1/node-v26.12.1-darwin-x64.tar.gz"
 checksum = "sha256:b3efd5c70cba3308ed46e7e699a9b8aac075bbc6b027fcb39c84c31acc25e2b4"
 url = "https://nodejs.org/dist/v26.12.1/node-v26.12.1-win-x64.zip"
 
+[[tools."npm:@mermaid-js/mermaid-cli"]]
+version = "11.17.1"
+aube = { path = ".mise/locks/npm-mermaid-js-mermaid-cli/11.17.1~4d3a2c1e", digest = "sha256:546db4d361b571283216e28e3f5c003f98a420c6539c7523c91acf2f95ed3c36" }
+backend = "npm:@mermaid-js/mermaid-cli"
+specifiers = ["11"]
+
+[tools."npm:@mermaid-js/mermaid-cli".options]
+trust_policy_excludes = '["chromium-bidi@157.0.8090-0"]'
+
 [[tools.pnpm]]
 version = "10.34.5"
 backend = "aqua:pnpm/pnpm"
 specifiers = ["10"]
 
+[tools.pnpm."platforms.linux-arm64"]
+checksum = "sha256:22391362c31edf522fd698d0b43d38fe9228e28d5b5e32124ffd0038fb60f9f0"
+checksum_source = "mise-versions"
+url = "https://github.com/pnpm/pnpm/releases/download/v10.34.5/pnpm-linux-arm64"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/472419173"
+
+[tools.pnpm."platforms.linux-arm64-musl"]
+checksum = "sha256:22391362c31edf522fd698d0b43d38fe9228e28d5b5e32124ffd0038fb60f9f0"
+checksum_source = "mise-versions"
+url = "https://github.com/pnpm/pnpm/releases/download/v10.34.5/pnpm-linux-arm64"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/472419173"
+
 [tools.pnpm."platforms.linux-x64"]
 checksum = "sha256:69a535476f407fb0f64427913c2b592ca2ed6bf93f92e2cb82a32349e31f36eb"
+url = "https://github.com/pnpm/pnpm/releases/download/v10.34.5/pnpm-linux-x64"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/472419171"
+
+[tools.pnpm."platforms.linux-x64-musl"]
+checksum = "sha256:69a535476f407fb0f64427913c2b592ca2ed6bf93f92e2cb82a32349e31f36eb"
+checksum_source = "mise-versions"
 url = "https://github.com/pnpm/pnpm/releases/download/v10.34.5/pnpm-linux-x64"
 url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/472419171"
 
@@ -104,6 +161,18 @@ url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/472419171"
 checksum = "sha256:888389e8dd5ed45279043c1d3383c0942a8248b3d29ce614b302f468191f7659"
 url = "https://github.com/pnpm/pnpm/releases/download/v10.34.5/pnpm-macos-arm64"
 url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/472419170"
+
+[tools.pnpm."platforms.macos-x64"]
+checksum = "sha256:4deaaaf1c0246fc4230f6450959f932dbc2abfd2686f8515dabf97b0717cb9b1"
+checksum_source = "mise-versions"
+url = "https://github.com/pnpm/pnpm/releases/download/v10.34.5/pnpm-macos-x64"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/472419168"
+
+[tools.pnpm."platforms.windows-x64"]
+checksum = "sha256:fa9f420f55723453aaa99a98ca720e9d0e9f58cc808953669927bf15a95b4542"
+checksum_source = "mise-versions"
+url = "https://github.com/pnpm/pnpm/releases/download/v10.34.5/pnpm-win-x64.exe"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/472419169"
 
 [[tools.prek]]
 version = "0.5.0"

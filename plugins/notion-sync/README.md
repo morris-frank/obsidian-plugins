@@ -22,15 +22,9 @@ Obsidian always creates the relationship: no Notion page is imported unless a lo
 
 Build it from [obsidian-plugins](https://github.com/morris-frank/obsidian-plugins) with `mise run link`, which links it into `<vault>/.obsidian/plugins/notion-sync/`. Then enable **Notion Sync** under Community plugins.
 
-## Install for development
+## Setup
 
-```bash
-mise run setup
-```
-
-This installs the locked Node/pnpm toolchain and dependencies, installs commit and pre-push hooks, and runs the complete repository gate. Later, use `mise run check`; focused tasks include `mise run lint`, `fmt`, `typecheck`, `test`, and `build`.
-
-Copy or symlink this directory into `<vault>/.obsidian/plugins/notion-sync`, then enable **Notion Sync** under Community plugins. `pnpm run dev` watches and rebuilds `main.js`.
+Development runs from the repo root, which holds all tooling: `mise run dev` watch-builds `main.js`, `mise run test` runs the tests, `mise run check` is what CI runs.
 
 Create a Notion integration with read, insert, and update content capabilities. Share the database containing the data source with it. In the plugin settings, enter the integration token and the data source ID (not the database container ID).
 

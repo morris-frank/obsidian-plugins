@@ -27,8 +27,8 @@
 
 Each folder under `plugins/` is one Obsidian plugin. The small ones are a `manifest.json` and a
 hand-written CommonJS `main.js`, loaded as-is. `typst-studio` and `notion-sync` are TypeScript
-bundled by esbuild, each with its own README and `AGENTS.md`; they were separate repos and kept
-their history here.
+bundled by esbuild from the root's shared tooling, each with its own README and `AGENTS.md`; they
+were separate repos and kept their history here.
 
 - **Live from the repo.** `mise run link` makes `<vault>/.obsidian/plugins/<id>` a symlink to
   `plugins/<id>`, so an edit here is live after Obsidian reloads the plugin.
@@ -68,7 +68,7 @@ mise run link
 ## Development
 
 `mise run check` is the definition of done: the prek hooks (JSON and YAML validity, `node
---check` on every `main.js`, manifest id equals folder name, shellcheck and shfmt on `scripts/`)
-over all files, including each TypeScript plugin's own hooks (prek workspace), then notion-sync's
-tests, both production builds, an osv-scanner audit of their lockfiles and a gitleaks scan. CI runs the same task. `AGENTS.md` is the working
+--check` on every `main.js`, manifest id equals folder name, prettier, eslint and tsc on the
+TypeScript plugins, shellcheck and shfmt on `scripts/`) over all files, then the tests, the
+production builds, an osv-scanner audit of `pnpm-lock.yaml` and a gitleaks scan. CI runs the same task. `AGENTS.md` is the working
 agreement.

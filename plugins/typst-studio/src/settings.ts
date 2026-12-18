@@ -1,4 +1,5 @@
-import { App, PluginSettingTab, Setting, normalizePath } from "obsidian";
+import type { App } from "obsidian";
+import { PluginSettingTab, Setting, normalizePath } from "obsidian";
 import type TypstPlugin from "./main";
 
 export interface TypstPluginSettings {
@@ -83,7 +84,7 @@ export class TypstSettingTab extends PluginSettingTab {
     this.plugin = plugin;
   }
 
-  display(): void {
+  override display(): void {
     const { containerEl } = this;
     containerEl.empty();
 

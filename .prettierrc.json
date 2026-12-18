@@ -1,0 +1,8 @@
+{
+  "overrides": [
+    {
+      "files": "plugins/notion-sync/**",
+      "options": { "printWidth": 120, "trailingComma": "none" }
+    }
+  ]
+}

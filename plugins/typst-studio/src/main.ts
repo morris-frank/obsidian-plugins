@@ -1,11 +1,8 @@
 import { ItemView, Notice, Plugin, TFile, normalizePath } from "obsidian";
 import { spawn } from "node:child_process";
 import * as path from "node:path";
-import {
-  DEFAULT_SETTINGS,
-  TypstPluginSettings,
-  TypstSettingTab,
-} from "./settings";
+import type { TypstPluginSettings } from "./settings";
+import { DEFAULT_SETTINGS, TypstSettingTab } from "./settings";
 import { TypstView, VIEW_TYPE_TYPST } from "./view";
 import {
   baseViews,
@@ -19,7 +16,7 @@ import {
 export default class TypstPlugin extends Plugin {
   declare settings: TypstPluginSettings;
 
-  async onload(): Promise<void> {
+  override async onload(): Promise<void> {
     await this.loadSettings();
 
     if (this.settings.registerTypView) {
@@ -96,7 +93,7 @@ export default class TypstPlugin extends Plugin {
     );
   }
 
-  onunload(): void {}
+  override onunload(): void {}
 
   async loadSettings(): Promise<void> {
     this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());

@@ -7,8 +7,11 @@ repos:
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-json
+      - id: check-toml
       - id: check-merge-conflict
-  # Local hooks call the mise-managed binaries, so versions live only in mise.toml.
+      - id: check-added-large-files
+  # Local hooks call the mise-managed or pnpm-locked binaries, so versions live only in mise.toml
+  # and pnpm-lock.yaml.
   - repo: local
     hooks:
       # Obsidian loads main.js as-is, so a syntax error only shows up as a dead plugin.
@@ -23,6 +26,22 @@ repos:
         entry: scripts/check-manifests.sh
         language: system
         files: ^plugins/[^/]+/manifest\.json$
+      - id: prettier
+        name: prettier
+        entry: pnpm exec prettier --write
+        language: system
+        files: ^(plugins/[^/]+/(src|tests)/.*\.ts|plugins/[^/]+/(styles\.css|[^/]+\.md)|[^/]+\.(mjs|ts)|scripts/.*\.mjs)$
+      - id: eslint
+        name: eslint
+        entry: pnpm exec eslint --fix --max-warnings 0
+        language: system
+        files: \.(ts|mjs)$
+      - id: typecheck
+        name: tsc
+        entry: pnpm exec tsc -p .
+        language: system
+        files: \.ts$
+        pass_filenames: false
       - id: shfmt
         name: shfmt
         entry: shfmt -i 2 -d

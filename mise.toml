@@ -6,32 +6,43 @@ lockfile = true
 
 [tools]
 node = "26"
-pnpm = "10"         # typst-studio and notion-sync are TypeScript bundled by esbuild
+pnpm = "10"         # dependencies of the TypeScript plugins, locked in the root pnpm-lock.yaml
 "aqua:google/osv-scanner" = "2"
 shellcheck = "0.11"
 shfmt = "3"
 prek = "latest"     # pre-1.0
 gitleaks = "8"
+# typst-studio renders ```mermaid fences with it at runtime (typst and pandoc come from the system).
+# chromium-bidi 157.0.8090-0 shipped without the provenance its earlier releases had;
+# reviewed and trusted for this one version only (mise 2026.12 npm trust policy).
+"npm:@mermaid-js/mermaid-cli" = { version = "11", trust_policy_excludes = ["chromium-bidi@157.0.8090-0"] }
 
 [hooks]
 postinstall = ["prek install"]
 
 [tasks.install]
-description = "Install the bundled plugins' locked npm dependencies"
-run = ["pnpm -C plugins/typst-studio install --frozen-lockfile", "pnpm -C plugins/notion-sync install --frozen-lockfile"]
+description = "Install the TypeScript plugins' locked npm dependencies"
+run = "pnpm install --frozen-lockfile"
 
 [tasks.build]
-description = "Build main.js for the bundled plugins (gitignored)"
-run = ["pnpm -C plugins/typst-studio run build", "pnpm -C plugins/notion-sync run build"]
+description = "Bundle each TypeScript plugin's src/ into its gitignored main.js"
+run = "node scripts/build.mjs"
+
+[tasks.dev]
+description = "Watch-build the TypeScript plugins"
+run = "node scripts/build.mjs --watch"
+
+[tasks.test]
+run = "pnpm exec vitest run"
 
 [tasks.check]
 description = "Everything CI runs"
 depends = ["install"]
 run = [
-  "prek run --all-files --show-diff-on-failure", # every plugins/*/.pre-commit-config.yaml too (prek workspace)
-  "pnpm -C plugins/notion-sync run test",
+  "prek run --all-files --show-diff-on-failure",
+  "mise run test",
   "mise run build",
-  "osv-scanner scan --lockfile plugins/typst-studio/pnpm-lock.yaml --lockfile plugins/notion-sync/pnpm-lock.yaml",
+  "osv-scanner scan --lockfile pnpm-lock.yaml",
   "gitleaks dir . --config .gitleaks.toml --redact --verbose",
 ]
 

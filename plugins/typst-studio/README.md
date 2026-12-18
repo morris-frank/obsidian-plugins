@@ -105,14 +105,8 @@ The Markdown export emits calls to four names, so a template must define all of 
 
 ## Development
 
-```sh
-mise run setup    # toolchain, deps, git hooks, verify
-mise run dev      # watch-build main.js
-mise run check    # what CI runs: format, lint, typecheck, build
-```
-
-Symlink this directory to `<vault>/.obsidian/plugins/typst-studio/` and enable the plugin.
-An empty `.hotreload` file plus the [Hot-Reload](https://github.com/pjeby/hot-reload) plugin
+Run from the repo root, which holds all tooling: `mise run dev` watch-builds `main.js` and
+`cli.cjs`, `mise run check` is what CI runs. An empty `.hotreload` file plus the [Hot-Reload](https://github.com/pjeby/hot-reload) plugin
 reloads it on every rebuild.
 
 ## License

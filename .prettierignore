@@ -1,0 +1,4 @@
+pnpm-lock.yaml
+mise.lock
+plugins/*/main.js
+plugins/*/cli.cjs

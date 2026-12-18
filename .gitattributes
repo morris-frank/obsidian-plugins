@@ -1,3 +1,4 @@
 # LF everywhere keeps the script runnable.
 * text=auto eol=lf
 mise.lock linguist-generated=true
+pnpm-lock.yaml linguist-generated=true
