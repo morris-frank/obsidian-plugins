@@ -1,4 +1,4 @@
-import { Notice, Plugin, TFile, normalizePath } from "obsidian";
+import { ItemView, Notice, Plugin, TFile, normalizePath } from "obsidian";
 import { spawn } from "node:child_process";
 import * as path from "node:path";
 import {
@@ -7,7 +7,14 @@ import {
   TypstSettingTab,
 } from "./settings";
 import { TypstView, VIEW_TYPE_TYPST } from "./view";
-import { compileMarkdown, compileTyp, CompileError } from "./compiler";
+import {
+  baseViews,
+  compileBase,
+  compileMarkdown,
+  compileTyp,
+  CompileError,
+  type BaseView,
+} from "./compiler";
 
 export default class TypstPlugin extends Plugin {
   declare settings: TypstPluginSettings;
@@ -40,6 +47,17 @@ export default class TypstPlugin extends Plugin {
       },
     });
 
+    this.addCommand({
+      id: "export-base-view-to-pdf",
+      name: "Export current base view to PDF",
+      checkCallback: (checking) => {
+        const file = this.app.workspace.getActiveFile();
+        const ok = file?.extension === "base";
+        if (ok && !checking) void this.exportActiveBaseView(file);
+        return ok;
+      },
+    });
+
     this.addRibbonIcon("file-output", "Export to PDF (Typst)", () => {
       const file = this.app.workspace.getActiveFile();
       if (file && (file.extension === "md" || file.extension === "typ")) {
@@ -62,6 +80,17 @@ export default class TypstPlugin extends Plugin {
               .setIcon("file-output")
               .onClick(() => void this.exportFileToPdf(file)),
           );
+        } else if (file instanceof TFile && file.extension === "base") {
+          // One item per view: a base usually has several worth printing.
+          void this.app.vault.cachedRead(file).then((yaml) => {
+            for (const view of baseViews(yaml))
+              menu.addItem((item) =>
+                item
+                  .setTitle(`Export "${view.name}" to PDF (Typst)`)
+                  .setIcon("file-output")
+                  .onClick(() => void this.exportBaseView(file, view)),
+              );
+          });
         }
       }),
     );
@@ -83,10 +112,10 @@ export default class TypstPlugin extends Plugin {
   }
 
   /** Resolve the output PDF path for a given source file, honouring settings. */
-  private outputPathFor(file: TFile): string {
+  private outputPathFor(file: TFile, name = file.basename): string {
     const base = this.vaultBasePath();
     const sourceAbs = path.join(base, file.path);
-    const pdfName = `${file.basename}.pdf`;
+    const pdfName = `${name}.pdf`;
     if (!this.settings.outputDir) {
       return path.join(path.dirname(sourceAbs), pdfName);
     }
@@ -137,6 +166,41 @@ export default class TypstPlugin extends Plugin {
           : String(err);
       new Notice(`Typst export failed: ${msg}`, 10000);
       console.error("typst-studio: export failed", err);
+    }
+  }
+
+  /** Export the view the active base shows, else its first view. */
+  private async exportActiveBaseView(file: TFile): Promise<void> {
+    const views = baseViews(await this.app.vault.cachedRead(file));
+    const state = this.app.workspace.getActiveViewOfType(ItemView)?.getState();
+    const shown = (state as { viewName?: string } | undefined)?.viewName;
+    const view = views.find((v) => v.name === shown) ?? views[0];
+    if (!view) new Notice(`${file.name} has no views to export.`);
+    else await this.exportBaseView(file, view);
+  }
+
+  /** Compile one view of a `.base` file to PDF and optionally open it. */
+  async exportBaseView(file: TFile, view: BaseView): Promise<void> {
+    const base = this.vaultBasePath();
+    const outPdf = this.outputPathFor(file, `${file.basename} - ${view.name}`);
+    const notice = new Notice(`Compiling ${file.basename}: ${view.name}…`, 0);
+    try {
+      await compileBase(
+        path.join(base, file.path),
+        view,
+        outPdf,
+        this.settings,
+        this.app.vault.getName(),
+        base,
+      );
+      notice.hide();
+      new Notice(`Saved ${path.basename(outPdf)}`);
+      if (this.settings.openAfterCompile) this.openExternally(outPdf);
+    } catch (err) {
+      notice.hide();
+      const msg = err instanceof Error ? err.message : String(err);
+      new Notice(`Typst export failed: ${msg}`, 10000);
+      console.error("typst-studio: base export failed", err);
     }
   }
 

@@ -24,6 +24,11 @@ export interface TypstPluginSettings {
    */
   mermaidConfig: string;
   /**
+   * The Obsidian CLI (`obsidian`), which evaluates a `.base` view for export.
+   * Needs the app running with its command-line interface turned on.
+   */
+  obsidianPath: string;
+  /**
    * Path to the Typst template. May be a `.typ` file or a directory that
    * contains a single `.typ` template. Empty uses the bundled template.
    * Used only for the Markdown -> Typst -> PDF pipeline; direct `.typ` files
@@ -60,6 +65,7 @@ export const DEFAULT_SETTINGS: TypstPluginSettings = {
   mermaidPath: "mmdc",
   chromePath: "",
   mermaidConfig: "",
+  obsidianPath: "obsidian",
   templatePath: "",
   templateFunction: "",
   templateArgs: "",
@@ -107,6 +113,21 @@ export class TypstSettingTab extends PluginSettingTab {
           .setValue(this.plugin.settings.pandocPath)
           .onChange(async (v) => {
             this.plugin.settings.pandocPath = v.trim() || "pandoc";
+            await this.plugin.saveSettings();
+          }),
+      );
+
+    new Setting(containerEl)
+      .setName("Obsidian CLI binary")
+      .setDesc(
+        "Path to the `obsidian` command-line tool, used to evaluate a base view for export. Turn on the CLI in Obsidian's settings first.",
+      )
+      .addText((t) =>
+        t
+          .setPlaceholder("obsidian")
+          .setValue(this.plugin.settings.obsidianPath)
+          .onChange(async (v) => {
+            this.plugin.settings.obsidianPath = v.trim() || "obsidian";
             await this.plugin.saveSettings();
           }),
       );
