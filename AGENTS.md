@@ -21,6 +21,10 @@ Maurice's small single-file Obsidian plugins. One folder per plugin under `plugi
    team vault auto-commits and pushes, so a change there reaches the whole team: no private paths.
 5. **`data.json` is personal.** Obsidian writes settings into the plugin folder; it is gitignored.
    notion-sync's holds the Notion token: never commit it (gitleaks blocks it outside that path).
+6. **Every plugin folder has the same form.** `manifest.json`, `main.js` (or `src/`, plus
+   `tests/`), optional `styles.css`, and a short `README.md`: title, one-paragraph description,
+   then only what a user needs (commands, setup, limits). No icons, badges or per-plugin tooling;
+   an `AGENTS.md` only where the plugin has rules of its own.
 
 ## Patch a plugin and make it live
 

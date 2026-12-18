@@ -27,8 +27,8 @@
 
 Each folder under `plugins/` is one Obsidian plugin. The small ones are a `manifest.json` and a
 hand-written CommonJS `main.js`, loaded as-is. `typst-studio` and `notion-sync` are TypeScript
-bundled by esbuild from the root's shared tooling, each with its own README and `AGENTS.md`; they
-were separate repos and kept their history here.
+bundled by esbuild from the root's shared tooling; they were separate repos and kept their
+history here. Each plugin's `README.md` says how to use it.
 
 - **Live from the repo.** `mise run link` makes `<vault>/.obsidian/plugins/<id>` a symlink to
   `plugins/<id>`, so an edit here is live after Obsidian reloads the plugin.
