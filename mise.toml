@@ -47,6 +47,6 @@ run = [
 ]
 
 [tasks.link]
-description = "Build, symlink every plugin into the vault and refresh the team-shared copies"
+description = "Build, symlink every plugin into the vault and refresh the shipped copies"
 depends = ["build"]
 run = "scripts/link.sh"

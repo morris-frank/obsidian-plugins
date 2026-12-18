@@ -32,8 +32,6 @@ history here. Each plugin's `README.md` says how to use it.
 
 - **Live from the repo.** `mise run link` makes `<vault>/.obsidian/plugins/<id>` a symlink to
   `plugins/<id>`, so an edit here is live after Obsidian reloads the plugin.
-- **Team copies kept in step.** Plugins the team vault ships to everyone (`team/_root`) are
-  refreshed from here by the same task; cappy then distributes them.
 - It never enables a plugin: that stays a click in Settings → Community plugins.
 
 ## Install
@@ -50,20 +48,20 @@ mise run link
 
 ## Plugins
 
-| Id | Does | Shared with team |
-|---|---|---|
-| `copy-github-link` | Copies the GitHub URL of the current note in `team/` or `private/` | yes |
-| `copy-markdown` | Copies the current note's raw Markdown, frontmatter included | yes |
-| `cover-path` | Writes each note's folder path onto its inline title and hides folders in link pills, for the cover snippet | no |
-| `html-view` | Opens `.html` files in a sandboxed iframe; `.txt` in the editor | yes |
-| `typst-studio` | Edits and previews Typst files; exports Markdown notes to PDF through Typst | yes |
-| `notion-sync` | Two-way sync of opted-in notes with one Notion data source (disabled) | no |
+| Id | Does |
+|---|---|
+| `copy-github-link` | Copies the GitHub URL of the current note |
+| `copy-markdown` | Copies the current note's raw Markdown, frontmatter included |
+| `cover-path` | Writes each note's folder path onto its inline title and hides folders in link pills, for the cover snippet |
+| `html-view` | Opens `.html` files in a sandboxed iframe; `.txt` in the editor |
+| `typst-studio` | Edits and previews Typst files; exports Markdown notes to PDF through Typst |
+| `notion-sync` | Two-way sync of opted-in notes with one Notion data source (disabled) |
 
 ## Configuration
 
 | Variable | Default | Consumed by |
 |---|---|---|
-| `SOILYTIX_VAULT` | `~/vault` | `mise run link`: the vault root whose `.obsidian/plugins` it links into |
+| `OBSIDIAN_VAULT` | `~/vault` | `mise run link`: the vault root whose `.obsidian/plugins` it links into |
 
 ## Development
 

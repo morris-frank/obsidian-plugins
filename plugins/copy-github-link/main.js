@@ -16,7 +16,7 @@ module.exports = class CopyGithubLink extends Plugin {
   onload() {
     const copy = (file) => {
       const url = githubUrl(file);
-      if (!url) return new Notice("Not in team/ or private/");
+      if (!url) return new Notice("No GitHub repo for this folder");
       navigator.clipboard.writeText(url);
       new Notice("Copied GitHub link");
     };

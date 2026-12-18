@@ -13,12 +13,11 @@ Maurice's small single-file Obsidian plugins. One folder per plugin under `plugi
    vitest, prek); the folder holds only the plugin. Its own `AGENTS.md` carries its domain rules.
 3. **The vault runs this checkout.** `<vault>/.obsidian/plugins/<id>` is a symlink here, so
    whatever is on disk is what Obsidian loads. Keep `main` working.
-4. **Team-shared plugins have a second copy.** `copy-github-link`, `copy-markdown`, `html-view`
-   and `typst-studio` are also in
-   the team vault at `team/_root/.obsidian/plugins/<id>/`, listed in `team/_root/MANIFEST`; cappy
-   copies that over the vault root on every pull, writing through the symlink into this repo. Run
-   `mise run link` after every change so the team copy matches, or cappy reverts your edit. The
-   team vault auto-commits and pushes, so a change there reaches the whole team: no private paths.
+4. **Some plugins have a shipped copy.** `copy-github-link`, `copy-markdown`, `html-view` and
+   `typst-studio` also live at `<vault>/team/_root/.obsidian/plugins/<id>/`, which is copied over
+   the vault root on every pull, writing through the symlink into this repo. Run `mise run link`
+   after every change so that copy matches, or the next pull reverts your edit. The copy is
+   pushed to other machines: no private paths.
 5. **`data.json` is personal.** Obsidian writes settings into the plugin folder; it is gitignored.
    notion-sync's holds the Notion token: never commit it (gitleaks blocks it outside that path).
 6. **Every plugin folder has the same form.** `manifest.json`, `main.js` (or `src/`, plus
@@ -30,8 +29,8 @@ Maurice's small single-file Obsidian plugins. One folder per plugin under `plugi
 
 1. Edit `plugins/<id>/main.js`, or `src/` for a TypeScript plugin (bump `version` in
    `manifest.json` for anything user-visible).
-2. `mise run link` (idempotent): builds the TypeScript plugins, symlinks every plugin into `${SOILYTIX_VAULT:-~/vault}` and
-   refreshes team copies.
+2. `mise run link` (idempotent): builds the TypeScript plugins, symlinks every plugin into `${OBSIDIAN_VAULT:-~/vault}` and
+   refreshes the shipped copies.
 3. Reload in Obsidian: toggle the plugin off and on in Settings → Community plugins, or run
    "Reload app without saving" from the command palette.
 4. A new plugin also needs enabling once there (adds its id to `.obsidian/community-plugins.json`).

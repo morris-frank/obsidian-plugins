@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Make each plugins/<id> the live copy in the vault, idempotently:
 #   - <vault>/.obsidian/plugins/<id> becomes a symlink to it (a real folder there is moved aside first);
-#   - if the team vault ships the plugin (team/_root/.obsidian/plugins/<id>), its files are refreshed
-#     from here, because cappy copies team/_root over the vault root on every pull and would
-#     otherwise overwrite this repo's files through the symlink with the older team copy.
+#   - if the vault ships a copy of the plugin (team/_root/.obsidian/plugins/<id>), its files are
+#     refreshed from here, because that copy is written over the vault root on every pull and would
+#     otherwise overwrite this repo's files through the symlink with an older version.
 set -euo pipefail
-vault=${SOILYTIX_VAULT:-$HOME/vault}
+vault=${OBSIDIAN_VAULT:-$HOME/vault}
 repo=$(cd "$(dirname "$0")/.." && pwd)
 for src in "$repo"/plugins/*/; do
   src=${src%/}
@@ -18,10 +18,10 @@ for src in "$repo"/plugins/*/; do
   fi
   ln -sfn "$src" "$dst"
   echo "$dst -> $src"
-  team=$vault/team/_root/.obsidian/plugins/$id
-  if [[ -d $team ]]; then
-    for f in "$team"/*; do cp "$src/$(basename "$f")" "$f"; done
-    echo "refreshed team copy $team"
+  shipped=$vault/team/_root/.obsidian/plugins/$id
+  if [[ -d $shipped ]]; then
+    for f in "$shipped"/*; do cp "$src/$(basename "$f")" "$f"; done
+    echo "refreshed shipped copy $shipped"
   fi
 done
 # The build rewrites typst-studio's CLI without its exec bit; restore it and the ~/bin command.

@@ -1,7 +1,7 @@
 const { Plugin, MarkdownView } = require("obsidian");
 
 // Snippets cannot read a note's path, so this writes it where CSS can: the
-// inline title's data-path, shown by soilytix-cover.css as an eyebrow.
+// inline title's data-path, shown by the cover snippet.
 module.exports = class CoverPath extends Plugin {
   onload() {
     const tag = () => this.app.workspace.getLeavesOfType("markdown").forEach((leaf) => {

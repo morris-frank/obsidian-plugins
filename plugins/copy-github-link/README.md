@@ -1,7 +1,7 @@
 # Copy GitHub link
 
-Copies the GitHub URL of the current note: `team/` maps to `Soilytix/vault`, `private/` to
-`morris-frank/vault`, both on `main`.
+Copies the GitHub URL of the current note, for vault folders mapped to a GitHub repo in
+`main.js`, on `main`.
 
 - Command **Copy GitHub link to current file**, or the file menu.
-- Notes outside those two folders have no link.
+- Notes outside the mapped folders have no link.

@@ -131,7 +131,7 @@ function buildTemplateArgs(
     const rows = meta
       .map(([k, v]) => `${typstStringLiteral(k)}: ${typstStringLiteral(v)}`)
       .join(", ");
-    // A dictionary, as soilytix-document 0.2 expects.
+    // A dictionary, as the document template expects.
     parts.push(`meta: (${rows})`);
   }
 

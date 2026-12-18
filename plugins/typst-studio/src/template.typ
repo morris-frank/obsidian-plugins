@@ -3,8 +3,7 @@
 // names: the show-rule function, `admonition`, `task-list`, `fit-table`,
 // `meta-box` and `styled-enum-numbering`, because the export pipeline emits calls to them.
 //
-// Visual language follows the Soilytix results report (Bayer P0041, variant m):
-// DESIGN.md tokens, Inter with Plex Mono numbers, badge chapter numbers, tinted
+// Visual language: DESIGN.md tokens, Inter with Plex Mono numbers, badge chapter numbers, tinted
 // callouts with a shape per kind, hairline tables, compact title block.
 
 #let c = (
