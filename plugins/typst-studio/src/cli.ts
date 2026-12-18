@@ -1,9 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import * as path from "node:path";
-import { compileMarkdown, compileTyp } from "./compiler";
+import {
+  baseViews,
+  compileBase,
+  compileMarkdown,
+  compileTyp,
+} from "./compiler";
 import type { TypstPluginSettings } from "./settings";
 
-const USAGE = `usage: typst-studio <file.md|file.typ> [-o out.pdf]
+const USAGE = `usage: typst-studio <file.md|file.typ|file.base> [--view name] [-o out.pdf]
 
 Compiles like the Obsidian plugin. Settings come from the enclosing vault's
 .obsidian/plugins/typst-studio/data.json when there is one.`;
@@ -28,6 +33,8 @@ function frontmatter(md: string): Record<string, string> {
 async function main(argv: string[]): Promise<void> {
   const o = argv.indexOf("-o");
   const out = o >= 0 ? argv.splice(o, 2)[1] : undefined;
+  const v = argv.indexOf("--view");
+  const viewName = v >= 0 ? argv.splice(v, 2)[1] : undefined;
   if (argv.length !== 1 || argv[0].startsWith("-")) {
     console.error(USAGE);
     process.exit(2);
@@ -42,6 +49,7 @@ async function main(argv: string[]): Promise<void> {
     mermaidPath: "mmdc",
     chromePath: "",
     mermaidConfig: "",
+    obsidianPath: "obsidian",
     templatePath: "",
     templateFunction: "",
     templateArgs: "",
@@ -52,7 +60,18 @@ async function main(argv: string[]): Promise<void> {
     ...(existsSync(dataJson) ? JSON.parse(readFileSync(dataJson, "utf8")) : {}),
   };
   const ext = path.extname(source);
-  const pdf = path.resolve(out ?? source.slice(0, -ext.length) + ".pdf");
+  const stem = source.slice(0, -ext.length);
+
+  if (ext === ".base") {
+    const views = baseViews(readFileSync(source, "utf8"));
+    const view = viewName ? views.find((x) => x.name === viewName) : views[0];
+    if (!view) throw new Error(`no view ${viewName ?? ""} in ${argv[0]}`);
+    const pdf = path.resolve(out ?? `${stem} - ${view.name}.pdf`);
+    await compileBase(source, view, pdf, settings, path.basename(vault), vault);
+    console.log(pdf);
+    return;
+  }
+  const pdf = path.resolve(out ?? stem + ".pdf");
 
   if (ext === ".typ") {
     await compileTyp(source, pdf, settings);
@@ -70,7 +89,7 @@ async function main(argv: string[]): Promise<void> {
     for (const f of mermaidFailures)
       console.error(`mermaid diagram left as code: ${f}`);
   } else {
-    throw new Error(`not a .md or .typ file: ${argv[0]}`);
+    throw new Error(`not a .md, .typ or .base file: ${argv[0]}`);
   }
   console.log(pdf);
 }

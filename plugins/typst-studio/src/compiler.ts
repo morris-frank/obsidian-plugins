@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { existsSync, promises as fs } from "node:fs";
 import * as path from "node:path";
 import * as os from "node:os";
+import { parse as parseYaml } from "yaml";
 import type { TypstPluginSettings } from "./settings";
 import BUNDLED_TEMPLATE from "./template.typ";
 
@@ -694,6 +695,129 @@ export async function compileMarkdown(
     await cleanup();
   }
   return { pdfPath: outPdfAbs, mermaidFailures: mermaid.failures };
+}
+
+/** One view of a `.base` file, as far as the export needs it. */
+export interface BaseView {
+  name: string;
+  /** Display name of the `groupBy` column, when the view groups. */
+  groupBy?: string;
+}
+
+/** The views a `.base` file declares, with their group column's display name. */
+export function baseViews(baseYaml: string): BaseView[] {
+  const cfg = (parseYaml(baseYaml) ?? {}) as {
+    properties?: Record<string, { displayName?: string }>;
+    views?: Array<{ name?: string; groupBy?: { property?: string } }>;
+  };
+  const label = (id: string): string => {
+    const key = id.includes(".") ? id : `note.${id}`;
+    return cfg.properties?.[key]?.displayName ?? key.replace(/^note\./, "");
+  };
+  return (cfg.views ?? []).map((v, i) => ({
+    name: v.name ?? `View ${i + 1}`,
+    groupBy: v.groupBy?.property ? label(v.groupBy.property) : undefined,
+  }));
+}
+
+/**
+ * Evaluate a base view through the Obsidian CLI (`obsidian base:query`), which
+ * applies the view's filters, formulas, sort and column order in the running
+ * app. Rows come back keyed by column display name, plus `path`.
+ */
+export async function queryBase(
+  obsidianPath: string,
+  vaultName: string,
+  basePath: string,
+  view: string,
+): Promise<Array<Record<string, unknown>>> {
+  const res = await run(obsidianPath, [
+    `vault=${vaultName}`,
+    "base:query",
+    `path=${basePath}`,
+    `view=${view}`,
+    "format=json",
+  ]);
+  const out = res.stdout.trim();
+  if (res.code !== 0 || !out.startsWith("["))
+    throw new CompileError(
+      (res.stderr.trim() || out || "obsidian base:query failed.") +
+        " (Is Obsidian running with its command-line interface enabled?)",
+    );
+  return JSON.parse(out) as Array<Record<string, unknown>>;
+}
+
+function baseCell(v: unknown): string {
+  const s = Array.isArray(v) ? v.join(", ") : v == null ? "" : String(v);
+  return s.replace(/\r?\n/g, " ").replace(/\|/g, "\\|");
+}
+
+/**
+ * A base view as a Markdown note: one table, or one section and table per
+ * group when the view groups (the group column then leaves the table). It is
+ * exported like any note, so wiki links and the template apply unchanged.
+ */
+export function baseToMarkdown(
+  rows: Array<Record<string, unknown>>,
+  groupBy?: string,
+): string {
+  const all = Object.keys(rows[0] ?? {}).filter((k) => k !== "path");
+  const group = groupBy && all.includes(groupBy) ? groupBy : undefined;
+  const cols = all.filter((k) => k !== group);
+  const table = (rs: typeof rows) =>
+    [
+      `| ${cols.map(baseCell).join(" | ")} |`,
+      `| ${cols.map(() => "---").join(" | ")} |`,
+      ...rs.map((r) => `| ${cols.map((c) => baseCell(r[c])).join(" | ")} |`),
+    ].join("\n");
+  if (!rows.length) return "_No entries._\n";
+  if (!group) return table(rows) + "\n";
+  const groups = new Map<string, typeof rows>();
+  for (const r of rows) {
+    const k = baseCell(r[group]) || "(none)";
+    groups.set(k, [...(groups.get(k) ?? []), r]);
+  }
+  return [...groups]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, rs]) => `## ${k}\n\n${table(rs)}\n`)
+    .join("\n");
+}
+
+/**
+ * Export one view of a `.base` file: query it, lay it out as Markdown and run
+ * that through `compileMarkdown` as if it were a note beside the base.
+ */
+export async function compileBase(
+  baseAbs: string,
+  view: BaseView,
+  outPdfAbs: string,
+  settings: TypstPluginSettings,
+  vaultName: string,
+  vaultRoot: string,
+): Promise<string> {
+  const rel = path.relative(vaultRoot, baseAbs).split(path.sep).join("/");
+  const rows = await queryBase(
+    settings.obsidianPath,
+    vaultName,
+    rel,
+    view.name,
+  );
+  const frontmatter = {
+    title: path.basename(baseAbs, ".base"),
+    subtitle: `${view.name} · ${rows.length} entries`,
+    date: new Date().toISOString().slice(0, 10),
+  };
+  const source = baseAbs.replace(/\.base$/, ".md");
+  await compileMarkdown(
+    source,
+    baseToMarkdown(rows, view.groupBy),
+    frontmatter,
+    outPdfAbs,
+    settings,
+    vaultName,
+    vaultRoot,
+  );
+  return outPdfAbs;
 }
 
 /** Compile a `.typ` file to a temporary PDF and return its bytes (for preview). */
